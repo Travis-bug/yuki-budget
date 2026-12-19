@@ -1,5 +1,6 @@
 // Builds the password-locked copy of Yuki's Budget (index.html) from the app source and an export of its data.
-// Usage: YUKI_PASSWORD=... YUKI_EDITS_KEY=... YUKI_SALT=... node build/build.mjs <export-dir> [--force]
+// Usage: YUKI_PASSWORD=... YUKI_EDITS_KEY=... YUKI_SALT=... [YUKI_MUST_CHANGE=1] node build/build.mjs <export-dir> [--force]
+//   YUKI_MUST_CHANGE=1 makes the page ask Yuki to choose her own password after she signs in.
 //   <export-dir> holds data/users/me/yuki.json and data/users/me/yuki/{shifts,cheques,bills,expenses,extras}/*.json
 //   (ArtifactData with out_dir on the Yuki's Budget artifact writes exactly this layout).
 //   The page source is src/app.html (the artifact's HTML; a host skeleton around it is stripped).
@@ -42,14 +43,17 @@ if (!src.includes('<!--SNAPSHOT-->')) { console.error('src/app.html is missing t
 
 // Fingerprint of source + data, keyed so it reveals nothing about the data.
 const hashFile = path.join(root, '.build-hash');
-const hash = crypto.createHmac('sha256', process.env.YUKI_EDITS_KEY).update(JSON.stringify({ src, settings, data })).digest('hex');
+// The password and the must-change flag are part of it, so a new password always triggers a rebuild.
+const mustChange = process.env.YUKI_MUST_CHANGE === '1';
+const pwStamp = crypto.createHmac('sha256', process.env.YUKI_EDITS_KEY).update('pw:' + process.env.YUKI_PASSWORD).digest('hex').slice(0, 16);
+const hash = crypto.createHmac('sha256', process.env.YUKI_EDITS_KEY).update(JSON.stringify({ src, settings, data, pwStamp, mustChange })).digest('hex');
 if (!force && fs.existsSync(hashFile) && fs.readFileSync(hashFile, 'utf8').trim() === hash && fs.existsSync(path.join(root, 'index.html'))) {
   console.log('No change: Yuki\'s locked page is already up to date.');
   process.exit(0);
 }
 
 const snap = { builtAt: new Date().toISOString(), settings, ...data,
-  sync: { repo: process.env.SITE_REPO || 'Travis-bug/yuki-budget', branch: 'main', path: 'edits.json', key: process.env.YUKI_EDITS_KEY } };
+  sync: { repo: process.env.SITE_REPO || 'Travis-bug/yuki-budget', branch: 'main', path: 'edits.json', key: process.env.YUKI_EDITS_KEY, mustChange, pwStamp } };
 const json = JSON.stringify(snap).replace(/</g, '\\u003c');
 const body = src.replace('<!--SNAPSHOT-->', '<script>window.YUKI_SNAPSHOT=' + json + ';</script>');
 const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
