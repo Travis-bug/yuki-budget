@@ -133,6 +133,11 @@ footer{color:var(--page-ink);font-size:14px}
 .bflag{font-weight:800;font-size:15px;padding-left:6px}.bflag.soon{color:var(--warn)}.bflag.due{color:var(--bad)}
 #bill-sheet{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 32px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .sheet-in{max-width:720px;margin:0 auto;display:grid;gap:18px}
+#pw-sheet{position:fixed;inset:0;z-index:40;background:rgba(20,6,14,.55);display:grid;place-items:center;padding:16px;overflow-y:auto}
+#pw-sheet .pw-box{background:var(--bg);color:var(--ink);border-radius:20px;max-width:400px;width:100%;padding:24px 22px;display:grid;gap:14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#pw-sheet h2{margin:0;font-size:20px;font-weight:800;color:var(--accent)}
+#pw-sheet .pw-love{margin:-8px 0 0;font-size:15px;font-style:italic}
+#pw-sheet .pw-err{color:var(--bad);font-weight:700;min-height:1.2em;margin:0}
 .sheet-head{border-radius:20px;color:#fff;padding:10px 16px;display:grid;gap:1px;justify-self:start;width:fit-content;max-width:min(100%,520px);font-size:14px;line-height:1.35}
 .sheet-head h2{font-size:19px;font-weight:800;line-height:1.2}
 .sheet-head.ok{background:#11744c}.sheet-head.soon{background:#b35400}.sheet-head.due{background:#b42318}
@@ -646,6 +651,7 @@ function renderFoot(){
     $('#foot').textContent='Private copy'+(when?', last rebuilt '+when:'')+'. Edits made here are copied into the app on the next check.';
     $('#banners').innerHTML=!S.site?'<div class="banner">View-only copy.</div>':siteToken()?'<div class="banner" style="background:var(--good-bg)">Editing is on for this device.'+(S.sitePending?' '+S.sitePending+' edit'+(S.sitePending>1?'s':'')+' waiting to be copied into the app.':'')+' <button class="lk" type="button" data-a="site-off">Turn off editing</button></div>':
       '<form class="banner" id="site-key-form" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end"><span style="flex:1 1 100%">View-only on this device. To edit here, paste the GitHub key you were given.</span><label class="fl" style="flex:1 1 220px">GitHub key<input id="gh-key" type="password" autocomplete="off"></label><button class="btn q" type="submit">Turn on editing</button></form>';
+    renderPw();
     return;
   }
   $('#foot').textContent=S.mode==='local'?'Preview with example numbers: open Yuki\'s Budget from Claude to keep your own.':S.mode==='db'?'Everything here is typed in by you and saved privately to your account. Nothing is read from email or other apps.':'';
@@ -679,10 +685,10 @@ function pushOps(newOps,tries){tries=tries||0;return readRemote().then(cur=>{con
 function applyOp(op){const d=op.data||{};if(op.coll===''){S.settings=merge(S.settings,d);S.catDraft=null;S.cardDraft=null;return}const arr=S[op.coll];if(!Array.isArray(arr))return;const i=arr.findIndex(x=>x.id===op.docId);
   if(op.type==='delete'){S[op.coll]=arr.filter(x=>x.id!==op.docId)}else if(op.type==='set'){const row=Object.assign({id:op.docId},d);if(i<0)arr.push(row);else arr[i]=row}else{if(i<0)arr.push(Object.assign({id:op.docId},d));else arr[i]=merge(arr[i],d)}}
 function siteOp(type,coll,docId,data){const op={id:'op'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),at:new Date().toISOString(),type,coll,docId,data:data==null?null:JSON.parse(JSON.stringify(data))};applyOp(op);render();return pushOps([op]).catch(e=>toast(e&&e.site?e.message:'Couldn\'t save to GitHub.'))}
-function loadSiteEdits(){if(!S.site||!siteToken())return;readRemote().then(cur=>{cur.ops.forEach(applyOp);S.sitePending=cur.ops.length;render()}).catch(e=>toast(e&&e.site?e.message:'Couldn\'t check GitHub for the latest edits.'))}
+function loadSiteEdits(){if(!S.site||!siteToken())return;readRemote().then(cur=>{cur.ops.forEach(applyOp);if(cur.ops.some(o=>o.type==='password'))markPwSent();S.sitePending=cur.ops.length;render()}).catch(e=>toast(e&&e.site?e.message:'Couldn\'t check GitHub for the latest edits.'))}
 const viewOnly=()=>{toast('View-only on this device. Turn on editing at the top of the page.');return Promise.resolve()};
 /* On a view-only copy, stop every change before a form or button acts on it. */
-document.addEventListener('submit',ev=>{if(canWrite()||ev.target.id==='site-key-form')return;ev.preventDefault();ev.stopImmediatePropagation();viewOnly()},true);
+document.addEventListener('submit',ev=>{if(canWrite()||ev.target.id==='site-key-form'||ev.target.id==='pw-key-form')return;ev.preventDefault();ev.stopImmediatePropagation();viewOnly()},true);
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-a]');if(!b||canWrite())return;if(['move','unconfirm','del-shift','del-exp','del-bill','del-extra','rules-save','pay-bill','unpay'].includes(b.dataset.a)){ev.preventDefault();ev.stopImmediatePropagation();viewOnly()}},true);
 
 /* ---------- storage adapter: db (per-viewer, private), locked copy, or local example ---------- */
@@ -743,6 +749,27 @@ $('#cat-form').addEventListener('submit',ev=>{ev.preventDefault();const cats=S.c
 
 document.addEventListener('submit',ev=>{if(ev.target.id!=='site-key-form')return;ev.preventDefault();const tk=$('#gh-key').value.trim();if(!tk||!S.site)return;
   fetch('https://api.github.com/repos/'+S.site.repo,{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tk},cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('bad');try{localStorage.setItem(TOKEN_KEY,tk)}catch(e){toast('This browser won\'t let the page remember the key (private browsing?).');return}toast('Editing is on for this device');render();loadSiteEdits()}).catch(()=>toast('That key didn\'t work with GitHub.'))});
+/* ---------- locked copy: first sign-in asks Yuki to choose her own password (sent encrypted, applied by the update task) ---------- */
+const PW_SENT='yuki-pw-sent';
+function markPwSent(){S.pwDone=true;try{localStorage.setItem(PW_SENT,(S.site&&S.site.pwStamp)||'1')}catch(e){}}
+function pwNeeded(){if(S.mode!=='snapshot'||!S.site||!S.site.mustChange||S.pwDone||S.pwLater)return false;try{return localStorage.getItem(PW_SENT)!==(S.site.pwStamp||'1')}catch(e){return true}}
+function renderPw(){let el=$('#pw-sheet');if(!pwNeeded()){if(el)el.remove();return}
+  const step=siteToken()?'pw':'key';if(el&&el.dataset.step===step)return;
+  if(!el){el=document.createElement('div');el.id='pw-sheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','pw-title');document.body.appendChild(el)}
+  el.dataset.step=step;
+  const head='<h2 id="pw-title">Travis Says set new password</h2><p class="pw-love">love you sweet heart</p>',later='<button class="lk" type="button" data-a="pw-later">Not now</button>';
+  el.innerHTML=step==='key'?'<form class="pw-box" id="pw-key-form">'+head+'<p style="margin:0">First, paste the GitHub key Travis gave you. Then you can choose your own password.</p><label class="fl">GitHub key<input id="pw-gh" type="password" autocomplete="off" required></label><p class="pw-err" id="pw-err" aria-live="polite"></p><button class="btn p" type="submit">Continue</button>'+later+'</form>'
+    :'<form class="pw-box" id="pw-form">'+head+'<label class="fl">New password<input id="pw-new" type="password" autocomplete="new-password" minlength="8" required></label><label class="fl">Confirm new password<input id="pw-conf" type="password" autocomplete="new-password" minlength="8" required></label><p class="pw-err" id="pw-err" aria-live="polite"></p><button class="btn p" type="submit">Save new password</button>'+later+'</form>';
+  const f=el.querySelector('input');f&&f.focus()}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-a=pw-later]');if(!b)return;S.pwLater=true;renderPw()});
+document.addEventListener('submit',ev=>{if(ev.target.id!=='pw-key-form')return;ev.preventDefault();const tk=$('#pw-gh').value.trim(),err=$('#pw-err');if(!tk||!S.site)return;err.textContent='Checking the key…';
+  fetch('https://api.github.com/repos/'+S.site.repo,{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tk},cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('bad');try{localStorage.setItem(TOKEN_KEY,tk)}catch(e){err.textContent='This browser won\'t let the page remember the key (private browsing?).';return}toast('Editing is on for this device');render();loadSiteEdits()}).catch(()=>{err.textContent='That key didn\'t work with GitHub.'})});
+document.addEventListener('submit',ev=>{if(ev.target.id!=='pw-form')return;ev.preventDefault();const a=$('#pw-new').value,b=$('#pw-conf').value,err=$('#pw-err'),btn=ev.target.querySelector('button[type=submit]');
+  if(a.length<8){err.textContent='Use at least 8 characters.';return}
+  if(a!==b){err.textContent='The two passwords don\'t match.';return}
+  btn.disabled=true;err.textContent='Saving…';
+  const op={id:'op'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),at:new Date().toISOString(),type:'password',coll:'_site',docId:'password',data:{password:a}};
+  pushOps([op]).then(()=>{markPwSent();renderPw();toast('Saved! Your new password starts working after the next update, within a few hours.')}).catch(e=>{btn.disabled=false;err.textContent=e&&e.site?e.message:'Couldn\'t save to GitHub. Try again.'})});
 /* ---------- boot ---------- */
 function exampleData(){const t=today(),k=nextK(t),[ps,pe]=periodOf(k),[qs]=periodOf(k-1);const sh=[];let i=0;for(let n=qs;n<=pe&&i<12;n+=2){const w=parts(n).w;if(w===0||w===6)continue;sh.push({id:'x'+(i++),date:isoOf(n),start:'17:00',end:'21:30',breakMin:0,note:''})}
   S.settings=merge(DEFAULTS,{rate:18.5,cards:[{id:'visa',name:'Visa',balance:640,asOf:''},{id:'mc',name:'Mastercard',balance:300,asOf:''}],savingsStart:120,categories:DEFAULTS.categories.map((c,j)=>Object.assign({},c,{budget:[120,60,50,40,30,20][j]}))});
