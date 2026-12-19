@@ -1,6 +1,7 @@
 // Reads the edits saved from Yuki's locked page (edits.json, AES-GCM encrypted with YUKI_EDITS_KEY).
 //   node build/sync.mjs pull [out.json]  -> prints {count, opIds, skipped, writes}: database writes for the Yuki's Budget artifact, in order.
 //                                               An "update" for a document that doesn't exist yet should be sent as a "set" with the same data.
+//   A new page password Yuki chose is never printed: pull reports "passwordChange": true and writes it to <out.json>.password (delete it after use).
 //   node build/sync.mjs ack <out.json>   -> removes the applied ops from edits.json (keeps any newer ones)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,7 +38,13 @@ function merge(a, b) {
 }
 function collapse(ops) {
   const docs = new Map(), skipped = [];
+  let password = null;
   for (const op of ops) {
+    if (op.type === 'password') {
+      const p = op.data && op.data.password;
+      if (typeof p === 'string' && p.length >= 8 && p.length <= 200) password = p; else skipped.push(op.id);
+      continue;
+    }
     const isSettings = op.coll === '';
     if (!['set', 'update', 'delete'].includes(op.type) || (!isSettings && !COLLS.includes(op.coll)) || (isSettings && op.type !== 'update')) { skipped.push(op.id); continue; }
     const collection = isSettings ? 'data/users/me' : BASE + '/' + op.coll, docId = isSettings ? 'yuki' : String(op.docId || '');
@@ -50,14 +57,16 @@ function collapse(ops) {
     if (cur && cur.op === 'delete') continue;
     if (cur) cur.data = merge(cur.data, data || {}); else docs.set(k, { op: 'update', collection, doc_id: docId, data: data || {} });
   }
-  return { writes: [...docs.values()], skipped };
+  return { writes: [...docs.values()], skipped, password };
 }
 
 const cmd = process.argv[2];
 if (cmd === 'pull') {
   const ops = await readOps();
-  const { writes, skipped } = collapse(ops);
-  const out = JSON.stringify({ count: ops.length, opIds: ops.map((o) => o.id), skipped, writes, ops: ops.map((o) => ({ id: o.id, at: o.at, type: o.type, coll: o.coll, docId: o.docId })) }, null, 1);
+  const { writes, skipped, password } = collapse(ops);
+  if (password && !process.argv[3]) { console.error('A new password is waiting: pass an output file so it can be saved without printing it.'); process.exit(1); }
+  if (password) fs.writeFileSync(process.argv[3] + '.password', password, { mode: 0o600 });
+  const out = JSON.stringify({ count: ops.length, opIds: ops.map((o) => o.id), skipped, passwordChange: !!password, writes, ops: ops.map((o) => ({ id: o.id, at: o.at, type: o.type, coll: o.coll, docId: o.docId })) }, null, 1);
   if (process.argv[3]) fs.writeFileSync(process.argv[3], out);
   console.log(out);
 } else if (cmd === 'ack') {
