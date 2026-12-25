@@ -149,6 +149,11 @@ footer{color:var(--page-ink);font-size:14px}
 .kid:first-child{border-top:0}.kid .kd{align-self:start;font-size:14px;font-weight:600;color:var(--muted);padding-top:2px}.kid .a{font-family:"Overpass Mono",monospace;font-weight:600}.kid .m{font-size:14px;color:var(--muted)}
 .panel.compact{padding:14px 16px;gap:10px}.compact h3{font-size:20px;font-weight:800}.compact form.f{padding:10px;gap:8px}.compact .it{padding:7px 0}.compact .empty{padding:10px 12px;font-size:14px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;z-index:40;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px)}
+label.fl input[data-banks]{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a8a91' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:16px;cursor:pointer}
+.bmenu{position:fixed;z-index:35;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;display:grid;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:240px;overflow-y:auto}
+.bmenu button{background:none;border:0;text-align:left;padding:10px 14px;border-radius:10px;min-height:44px;font-weight:600;cursor:pointer;color:var(--ink)}
+.bmenu button:hover,.bmenu button.on{background:var(--card2)}.bmenu button[aria-selected=true]{color:var(--accent)}
+.sv-row{grid-column:1/-1;container-type:inline-size}.sv-row>div{display:grid;gap:12px;grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,7fr) minmax(0,8fr);align-items:end}.sv-row label.fl{white-space:nowrap}@container (max-width:660px){.sv-row>div{grid-template-columns:repeat(2,minmax(0,1fr))}.sv-row label.fl{white-space:normal}}
 .toast button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -255,7 +260,7 @@ footer{color:var(--page-ink);font-size:14px}
           <select id="pf-lag"><option value="1">The half-month before (paid on the 15th for the 16th–end of last month)</option><option value="0">The same half-month (paid on the 15th for the 1st–15th)</option></select></label>
         <label class="fl" style="grid-column:1/-1">If payday lands on a weekend
           <select id="pf-wk"><option value="1">Paid the Friday before</option><option value="0">Paid on the date anyway</option></select></label>
-        <button class="btn p" type="submit">Save pay settings</button>
+        <button class="btn p" type="submit" style="justify-self:start;min-height:36px;padding:4px 14px">Save</button>
         <p class="small muted" style="grid-column:1/-1" id="rate-hist"></p>
       </form>
       <div style="display:grid;gap:16px">
@@ -265,19 +270,19 @@ footer{color:var(--page-ink);font-size:14px}
           <label class="fl" style="grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="gf-hastd" style="width:22px;height:22px;min-height:0">I have a separate account just for fixed bills (TD)</label>
           <label class="fl" style="grid-column:1/-1">Spending money lives in<select id="gf-spend"></select></label>
           <datalist id="bank-list"><option value="Scotia"><option value="RBC"><option value="CIBC"><option value="KOHO"></datalist>
-          <div style="grid-column:1/-1;display:grid;gap:10px"><h3>Credit cards <span class="muted small">(what you owe on each)</span></h3><div id="card-edit" style="display:grid;gap:10px"></div><button class="btn q" type="button" id="cd-add" style="justify-self:start">Add a card</button></div>
-          <label class="fl">Savings now ($)<input type="number" id="gf-save" min="0" step="0.01" inputmode="decimal"></label>
+          <div style="grid-column:1/-1;display:grid;gap:6px"><div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between"><h3>Credit cards <span class="muted small">(what you owe on each)</span></h3><button class="btn q" type="button" id="cd-add" style="min-height:36px;padding:4px 14px">Add a card</button></div><div id="card-edit" style="display:grid;gap:6px;max-width:560px"></div></div>
+          <div class="sv-row"><div><label class="fl">Savings now ($)<input type="number" id="gf-save" min="0" step="0.01" inputmode="decimal"></label>
           <label class="fl">Savings goal ($)<input type="number" id="gf-goal" min="0" step="10" inputmode="decimal"></label>
           <label class="fl">TFSA room this year ($)<input type="number" id="gf-limit" min="0" step="100" inputmode="decimal" placeholder="No limit"></label>
-          <label class="fl">Already put in this year ($)<input type="number" id="gf-tused" min="0" step="0.01" inputmode="decimal"></label>
-          <button class="btn p" type="submit">Save accounts</button>
+          <label class="fl">Already put in this year ($)<input type="number" id="gf-tused" min="0" step="0.01" inputmode="decimal"></label></div></div>
+          <button class="btn p" type="submit" style="justify-self:start;min-height:36px;padding:4px 14px">Save accounts</button>
         </form>
         <form class="f" id="cat-form" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto">
           <h3 style="grid-column:1/-1">Spending categories <span class="muted small">(budget per pay period)</span></h3>
           <div id="cat-edit" style="display:contents"></div>
           <label class="fl">New category<input type="text" id="cf-name" maxlength="30"></label>
-          <label class="fl">Budget ($)<input type="number" id="cf-budget" min="0" step="5" inputmode="decimal"></label>
-          <button class="btn q" type="button" id="cf-add">Add</button>
+          <label class="fl">Budget ($)<input type="number" id="cf-budget" min="0" step="0.01" inputmode="decimal"></label>
+          <p class="small bad" id="cf-err" aria-live="polite" style="grid-column:1/-1;font-weight:700" hidden></p>
           <button class="btn p" type="submit" style="grid-column:1/-1">Save categories</button>
         </form>
       </div>
@@ -630,13 +635,15 @@ function renderSettings(){
   const rh=(st.rates||[]).slice().sort((a,b)=>a.from<b.from?-1:1);
   $('#rate-hist').textContent=rh.length?'Rate history: '+rh.map(r=>money.format(r.rate)+' from '+fMD(dayNum(r.from))+', '+r.from.slice(0,4)).join(' · '):'Set a start date to keep a rate history (older shifts keep their old rate).';
   $('#gf-hastd').checked=hasTd();$('#gf-limit').value=st.savingsLimit==null?'':st.savingsLimit;$('#gf-tused').value=st.tfsaUsedBefore||0;
-  $('#acct-names').innerHTML=KEYS.filter(x=>x!=='card'&&(x!=='td'||hasTd())).map(x=>'<label class="fl">'+esc(roleOf(x))+'<input type="text" id="an-'+x+'" list="bank-list" maxlength="30" value="'+esc(acctName(x))+'"></label>').join('');
+  $('#acct-names').innerHTML=KEYS.filter(x=>x!=='card'&&(x!=='td'||hasTd())).map(x=>'<label class="fl">'+esc(roleOf(x))+'<input type="text" id="an-'+x+'" data-banks autocomplete="off" role="combobox" aria-controls="bank-menu" aria-expanded="false" maxlength="30" value="'+esc(acctName(x))+'"></label>').join('');
   if(!S.cardDraft)S.cardDraft=cardsList().map(c=>({id:c.id,name:c.name,balance:c.balance,asOf:c.asOf||'',owed:cardOwed(c)}));$('#gf-spend').innerHTML=['chq','koho'].map(x=>'<option value="'+x+'">'+esc(acctName(x))+(x==='chq'?' (where pay lands)':'')+'</option>').join('');$('#gf-spend').value=spendIn();renderCardEdit();$('#gf-save').value=st.savingsStart||0;$('#gf-goal').value=st.savingsGoal||0;
   if(!S.catDraft)S.catDraft=(st.categories||[]).map(c=>Object.assign({},c));
-  $('#cat-edit').innerHTML=S.catDraft.map((c,i)=>'<label class="fl">Name<input type="text" data-ci="'+i+'" data-f="name" maxlength="30" value="'+esc(c.name)+'"></label><label class="fl">Budget ($)<input type="number" data-ci="'+i+'" data-f="budget" min="0" step="5" inputmode="decimal" value="'+esc(c.budget||0)+'"></label><button class="lk d" type="button" data-a="cat-del" data-i="'+i+'" style="align-self:center">Remove</button>').join('');
+  renderCatEdit()}
+function renderCatEdit(){
+  $('#cat-edit').innerHTML=S.catDraft.map((c,i)=>'<label class="fl">Name<input type="text" data-ci="'+i+'" data-f="name" maxlength="30" value="'+esc(c.name)+'"></label><label class="fl">Budget ($)<input type="number" data-ci="'+i+'" data-f="budget" min="0" step="0.01" inputmode="decimal" value="'+esc(c.budget||0)+'"></label><button class="lk d" type="button" data-a="cat-del" data-i="'+i+'" style="align-self:center">Remove</button>').join('');
 }
 function renderCardEdit(){
-  $('#card-edit').innerHTML=S.cardDraft.length?S.cardDraft.map((c,i)=>'<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:end"><label class="fl">Card<input type="text" list="bank-list" data-di="'+i+'" data-f="name" maxlength="30" value="'+esc(c.name)+'"></label><label class="fl">Owed now ($)<input type="number" data-di="'+i+'" data-f="owed" min="0" step="0.01" inputmode="decimal" value="'+esc(c.owed==null?'':c.owed)+'"></label><button class="lk d" type="button" data-a="card-del" data-i="'+i+'" style="align-self:center">Remove</button></div>').join(''):'<p class="small muted">No cards yet. Add each card you owe money on.</p>';
+  $('#card-edit').innerHTML=S.cardDraft.length?S.cardDraft.map((c,i)=>'<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:end"><label class="fl">Card<input type="text" data-banks autocomplete="off" role="combobox" aria-controls="bank-menu" aria-expanded="false" data-di="'+i+'" data-f="name" maxlength="30" value="'+esc(c.name)+'"></label><label class="fl">Owed now ($)<input type="number" data-di="'+i+'" data-f="owed" min="0" step="0.01" inputmode="decimal" value="'+esc(c.owed==null?'':c.owed)+'"></label><button class="lk d" type="button" data-a="card-del" data-i="'+i+'" style="align-self:center">Remove</button></div>').join(''):'<p class="small muted">No cards yet. Add each card you owe money on.</p>';
 }
 function renderHistory(){
   const ks=new Set();for(const c of S.cheques)ks.add(kOfId(c.id));for(const s of S.shifts)ks.add(halfOf(dayNum(s.date))+(Number(S.settings.lagHalf)?1:0));
@@ -718,7 +725,7 @@ document.addEventListener('click',ev=>{
   else if(a==='close-bill'){closeBill()}
   else if(a==='pay-bill'){payBill(id)}
   else if(a==='unpay'){const ym=b.dataset.ym,bill=S.bills.find(x=>x.id===id);if(!bill||!ym)return;const prev=(bill.paid||{})[ym]||null;setBillPaid(id,ym,false);toast('Removed the '+monthLabel(ym)+' payment',()=>{const bb=S.bills.find(x=>x.id===id);if(!bb)return;const paid=Object.assign({},bb.paid||{});paid[ym]=prev||{at:new Date().toISOString(),amount:billMonthly(bb)};put('bills',id,Object.assign(strip(bb),{paid}))})}
-  else if(a==='cat-del'){S.catDraft.splice(Number(b.dataset.i),1);renderSettings()}
+  else if(a==='cat-del'){S.catDraft.splice(Number(b.dataset.i),1);renderCatEdit()}
   else if(a==='site-off'){try{localStorage.removeItem(TOKEN_KEY)}catch(e){}S.sitePending=0;render();toast('Editing turned off on this device')}
   else if(a==='card-del'){S.cardDraft.splice(Number(b.dataset.i),1);renderCardEdit()}
 });
@@ -737,15 +744,29 @@ $('#rule-sliders').addEventListener('input',ev=>{const t=ev.target;if(!S.plan){S
 $('#pay-form').addEventListener('submit',ev=>{ev.preventDefault();const rate=num($('#pf-rate').value),from=$('#pf-from').value,st=S.settings,p={vacPct:num($('#pf-vac').value)||0,deductPct:num($('#pf-ded').value)||0,lagHalf:Number($('#pf-lag').value),weekendEarly:$('#pf-wk').value==='1'};
   if(rate!=null){p.rate=rate;if(from){const rs=(st.rates||[]).filter(r=>r.from!==from);rs.push({from,rate});p.rates=rs}}
   document.activeElement.blur();saveSettings(p);toast('Pay settings saved')});
+/* Bank picker: the browser's own datalist arrow is unreliable (hidden on phones, filters by what's typed), so the page draws its own menu listing every bank in #bank-list. Typing any other name still works. */
+const BANKS=()=>[...document.querySelectorAll('#bank-list option')].map(o=>o.value);
+let bm=null,bmIn=null,bmI=-1;
+function bmClose(){if(bm){bm.remove();bm=null}if(bmIn)bmIn.setAttribute('aria-expanded','false');bmIn=null;bmI=-1}
+function bmPos(){if(!bm)return;if(!bmIn||!bmIn.isConnected){bmClose();return}const r=bmIn.getBoundingClientRect();bm.style.left=r.left+'px';bm.style.width=r.width+'px';const below=innerHeight-r.bottom;if(below<200&&r.top>below){bm.style.top='';bm.style.bottom=(innerHeight-r.top+4)+'px'}else{bm.style.bottom='';bm.style.top=(r.bottom+4)+'px'}}
+function bmOpen(i){bmClose();bmIn=i;bm=document.createElement('div');bm.className='bmenu';bm.id='bank-menu';bm.setAttribute('role','listbox');const cur=i.value.trim().toLowerCase();bm.innerHTML=BANKS().map(b=>'<button type="button" role="option" tabindex="-1" data-bank="'+esc(b)+'" aria-selected="'+(b.toLowerCase()===cur)+'">'+esc(b)+'</button>').join('');document.body.appendChild(bm);bmPos();i.setAttribute('aria-expanded','true')}
+function bmHi(n){if(!bm)return;const os=bm.querySelectorAll('[data-bank]');if(!os.length)return;bmI=(n+os.length)%os.length;os.forEach((o,j)=>o.classList.toggle('on',j===bmI));os[bmI].scrollIntoView({block:'nearest'})}
+function bmPick(b){const i=bmIn;if(!i)return;i.value=b;i.dispatchEvent(new Event('input',{bubbles:true}));bmClose();i.focus()}
+document.addEventListener('mousedown',ev=>{if(ev.target.closest&&ev.target.closest('#bank-menu'))ev.preventDefault()});
+document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;const o=t.closest('#bank-menu [data-bank]');if(o){bmPick(o.dataset.bank);return}const i=t.closest('input[data-banks]');if(i){if(bmIn===i)bmClose();else bmOpen(i);return}if(bm&&!t.closest('#bank-menu'))bmClose()});
+document.addEventListener('keydown',ev=>{const i=ev.target;if(!i.matches||!i.matches('input[data-banks]'))return;if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();if(bmIn!==i)bmOpen(i);bmHi(bmI+(ev.key==='ArrowDown'?1:-1));return}if(!bm||bmIn!==i)return;if(ev.key==='Enter'&&bmI>=0){ev.preventDefault();bmPick(bm.querySelectorAll('[data-bank]')[bmI].dataset.bank)}else if(ev.key==='Escape'||ev.key==='Tab')bmClose()});
+addEventListener('scroll',bmPos,true);addEventListener('resize',bmPos);
+
+
 $('#cd-add').onclick=()=>{S.cardDraft.push({id:rid('k'),name:'',balance:null,asOf:'',owed:null});renderCardEdit();const ins=$('#card-edit').querySelectorAll('input[data-f=name]');ins.length&&ins[ins.length-1].focus()};
 $('#acct-form').addEventListener('input',ev=>{const t=ev.target;if(t.dataset.di==null)return;const c=S.cardDraft[Number(t.dataset.di)];if(t.dataset.f==='name')c.name=t.value;else{c.owed=num(t.value);c.touched=true}});
 $('#acct-form').addEventListener('submit',ev=>{ev.preventDefault();const acc={};for(const x of KEYS)acc[x]=x==='card'?(S.settings.accounts.card||DEFAULTS.accounts.card):(($('#an-'+x)?$('#an-'+x).value.trim():'')||S.settings.accounts[x]||DEFAULTS.accounts[x]);
   /* a card's owed amount resets its starting balance from today; untouched cards keep their balance and history */
   const cards=S.cardDraft.filter(c=>c.name.trim()).map(c=>c.touched?{id:c.id,name:c.name.trim(),balance:c.owed,asOf:isoOf(today())}:{id:c.id,name:c.name.trim(),balance:c.balance==null?null:c.balance,asOf:c.asOf||''});
   document.activeElement.blur();S.cardDraft=null;saveSettings({accounts:acc,hasTd:$('#gf-hastd').checked,savingsLimit:num($('#gf-limit').value),tfsaUsedBefore:num($('#gf-tused').value)||0,spendAcct:$('#gf-spend').value,cards,cardBalance:null,savingsStart:num($('#gf-save').value)||0,savingsGoal:num($('#gf-goal').value)||0});toast('Accounts saved')});
-$('#cat-form').addEventListener('input',ev=>{const t=ev.target;if(t.dataset.ci==null)return;const c=S.catDraft[Number(t.dataset.ci)];if(t.dataset.f==='name')c.name=t.value;else c.budget=num(t.value)||0});
-$('#cf-add').onclick=()=>{const n=$('#cf-name').value.trim();if(!n)return;S.catDraft.push({id:rid('c'),name:n,budget:num($('#cf-budget').value)||0});$('#cf-name').value='';$('#cf-budget').value='';document.activeElement.blur();renderSettings()};
-$('#cat-form').addEventListener('submit',ev=>{ev.preventDefault();const cats=S.catDraft.filter(c=>c.name.trim()).map(c=>({id:c.id,name:c.name.trim(),budget:Number(c.budget)||0}));document.activeElement.blur();S.catDraft=null;saveSettings({categories:cats});toast('Categories saved')});
+$('#cat-form').addEventListener('input',ev=>{const t=ev.target,er=$('#cf-err');if(er&&!er.hidden){er.hidden=true;er.textContent=''}if(t.dataset.ci==null)return;const c=S.catDraft[Number(t.dataset.ci)];if(t.dataset.f==='name')c.name=t.value;else c.budget=num(t.value)||0});
+$('#cat-form').addEventListener('submit',ev=>{ev.preventDefault();const nn=$('#cf-name').value.trim(),seen={},er=$('#cf-err');let dup=null;for(const n of S.catDraft.map(c=>String(c.name||'').trim()).concat(nn?[nn]:[])){if(!n)continue;const key=n.toLowerCase();if(seen[key]){dup=n;break}seen[key]=1}
+  if(dup){er.textContent='"'+dup+'" is already a category. Use a different name.';er.hidden=false;return}er.textContent='';er.hidden=true;if(nn){S.catDraft.push({id:rid('c'),name:nn,budget:num($('#cf-budget').value)||0});$('#cf-name').value='';$('#cf-budget').value=''}const cats=S.catDraft.filter(c=>c.name.trim()).map(c=>({id:c.id,name:c.name.trim(),budget:Number(c.budget)||0}));document.activeElement.blur();S.catDraft=null;saveSettings({categories:cats});toast('Categories saved')});
 
 document.addEventListener('submit',ev=>{if(ev.target.id!=='site-key-form')return;ev.preventDefault();const tk=$('#gh-key').value.trim();if(!tk||!S.site)return;
   fetch('https://api.github.com/repos/'+S.site.repo,{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tk},cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('bad');try{localStorage.setItem(TOKEN_KEY,tk)}catch(e){toast('This browser won\'t let the page remember the key (private browsing?).');return}toast('Editing is on for this device');render();loadSiteEdits()}).catch(()=>toast('That key didn\'t work with GitHub.'))});
